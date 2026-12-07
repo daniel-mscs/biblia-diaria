@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bíblia Diária</string>
+    <string name="widget_name">Versículo do dia</string>
+    <string name="widget_desc">Um versículo novo todos os dias</string>
+</resources>

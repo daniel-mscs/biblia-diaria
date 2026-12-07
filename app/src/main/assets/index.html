@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bíblia Diária</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --text: #2b2622; --muted: #8a7f74;
+    --accent: #b5652b; --accent-soft: #f3e4d6; --line: #ece5dc; --mark: #fbe7b5;
+    --fs: 19px;
+  }
+  body.dark { --bg: #16130f; --card: #221d18; --text: #ece5dc; --muted: #9b8f82; --accent: #e0915a; --accent-soft: #3a2a1d; --line: #2f2822; --mark: #5a4320; }
+  body.sepia { --bg: #f1e6cf; --card: #f8efdc; --text: #3d3020; --muted: #8b7759; --accent: #9b5a25; --accent-soft: #e8d6b5; --line: #e0d1b3; --mark: #ecd49a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .serif { font-family: Georgia, "Noto Serif", "Droid Serif", serif; }
+  main { padding: 18px 18px 96px; max-width: 720px; margin: 0 auto; }
+  .view { display: none; } .view.on { display: block; }
+  h1 { font-size: 26px; margin: 8px 0 2px; } h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 26px 0 10px; }
+  .date { color: var(--muted); font-size: 15px; }
+  .date::first-letter { text-transform: uppercase; }
+  [hidden] { display: none !important; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; margin-top: 18px; box-shadow: 0 6px 24px rgba(60,40,20,.06); }
+  .verse-big { font-size: 23px; line-height: 1.5; margin: 0; }
+  .ref { color: var(--accent); font-weight: 600; margin-top: 14px; font-size: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 9px 15px; font-size: 14px; }
+  .btn-main { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--accent); color: #fff; border-radius: 18px; padding: 18px 20px; margin-top: 14px; font-size: 17px; font-weight: 600; }
+  .btn-main small { display: block; font-weight: 400; opacity: .85; font-size: 13px; margin-top: 2px; }
+  .btn-sec { background: var(--accent-soft); color: var(--text); }
+  .ico { font-size: 26px; line-height: 1; }
+
+  .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .books button, .chaps button { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 12px; text-align: left; font-size: 15px; }
+  .chaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
+  .chaps button { text-align: center; padding: 14px 0; }
+  .search { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; margin-top: 14px; }
+
+  .reader-head { position: sticky; top: 0; background: var(--bg); padding: 12px 0 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); z-index: 2; }
+  .reader-head .title { flex: 1; font-size: 19px; font-weight: 700; text-align: left; }
+  .text { font-size: var(--fs); line-height: 1.75; padding-top: 10px; }
+  .text p { margin: 0 0 4px; } .text sup { color: var(--accent); font-size: .6em; font-weight: 700; margin-right: 4px; font-family: system-ui, sans-serif; }
+  .text p.hl { background: var(--mark); border-radius: 6px; transition: background 2s; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; }
+  .pager button { flex: 1; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav button { flex: 1; padding: 6px 0; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button .ico { font-size: 22px; } nav button.on { color: var(--accent); font-weight: 600; }
+
+  .set { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
+  .seg { display: flex; gap: 6px; } .seg button { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); } .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 22px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #2b2622; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9; }
+  .toast.on { opacity: .92; }
+</style>
+</head>
+<body>
+<main>
+  <!-- HOJE -->
+  <section id="v-today" class="view on">
+    <div class="date" id="today-date"></div>
+    <h1>Versículo do dia</h1>
+    <div class="card">
+      <p class="verse-big serif" id="daily-text"></p>
+      <div class="ref" id="daily-ref"></div>
+      <div class="row">
+        <button class="chip" id="daily-read">📖 Ler capítulo</button>
+        <button class="chip" id="daily-share">↗ Compartilhar</button>
+      </div>
+    </div>
+
+    <button class="btn-main" id="go-random-page"><span class="ico">🎲</span><span>Abrir página aleatória<small>Um capítulo surpresa da Bíblia</small></span></button>
+    <button class="btn-main btn-sec" id="go-random-verse"><span class="ico">✨</span><span>Outro versículo aleatório<small>Sorteia um versículo de encorajamento</small></span></button>
+    <button class="btn-main btn-sec" id="go-continue" hidden><span class="ico">🔖</span><span>Continuar lendo<small id="continue-label"></small></span></button>
+  </section>
+
+  <!-- LIVROS -->
+  <section id="v-books" class="view">
+    <h1>Bíblia</h1>
+    <input class="search" id="book-filter" placeholder="Buscar livro…" autocomplete="off">
+    <h2>Antigo Testamento</h2><div class="books" id="ot"></div>
+    <h2>Novo Testamento</h2><div class="books" id="nt"></div>
+  </section>
+
+  <!-- CAPÍTULOS -->
+  <section id="v-chaps" class="view">
+    <h1 id="chaps-title"></h1>
+    <h2>Escolha o capítulo</h2>
+    <div class="chaps" id="chaps"></div>
+  </section>
+
+  <!-- LEITURA -->
+  <section id="v-read" class="view">
+    <div class="reader-head">
+      <button class="title" id="read-title"></button>
+      <button class="chip" id="read-random" title="Página aleatória">🎲</button>
+    </div>
+    <div class="text serif" id="read-text"></div>
+    <div class="pager"><button id="prev">← Anterior</button><button id="next">Próximo →</button></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="v-settings" class="view">
+    <h1>Ajustes</h1>
+    <div class="set"><span>Tamanho da letra</span><div class="seg"><button id="fs-minus">A−</button><button id="fs-plus">A+</button></div></div>
+    <div class="set"><span>Tema</span><div class="seg" id="themes"><button data-t="">Claro</button><button data-t="sepia">Sépia</button><button data-t="dark">Escuro</button></div></div>
+    <p class="note">Texto bíblico: <b>Bíblia Livre</b> (BLIVRE), tradução em português de uso livre.<br>
+    Dica: segure na tela inicial do celular → Widgets → <b>Bíblia Diária</b> para ver o versículo do dia sem abrir o app.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="today" class="on"><span class="ico">☀️</span>Hoje</button>
+  <button data-tab="books"><span class="ico">📖</span>Bíblia</button>
+  <button data-tab="random"><span class="ico">🎲</span>Aleatório</button>
+  <button data-tab="settings"><span class="ico">⚙️</span>Ajustes</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="bible.js"></script>
+<script>
+(function () {
+  const B = window.BIBLE, $ = (id) => document.getElementById(id);
+  const NATIVE = window.Android || null;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let history = [], current = 'today', readPos = null, daily = null;
+
+  // ---------- Versículos (vem do app nativo; no navegador usa um sorteio local) ----------
+  function parseVerse(line) {
+    const p = line.split('|');
+    return { b: +p[0], c: +p[1], v: +p[2], ref: p[3], text: p.slice(4).join('|') };
+  }
+  function localRandomVerse() {
+    const b = Math.floor(Math.random() * B.length), c = Math.floor(Math.random() * B[b].c.length), v = Math.floor(Math.random() * B[b].c[c].length);
+    return { b, c: c + 1, v: v + 1, ref: `${B[b].n} ${c + 1}:${v + 1}`, text: B[b].c[c][v] };
+  }
+  const getDaily = () => NATIVE ? parseVerse(NATIVE.daily()) : localRandomVerse();
+  const getRandom = () => NATIVE ? parseVerse(NATIVE.randomVerse()) : localRandomVerse();
+
+  function showVerse(vs) {
+    daily = vs;
+    $('daily-text').textContent = '“' + vs.text + '”';
+    $('daily-ref').textContent = vs.ref;
+  }
+  function share(text) {
+    if (NATIVE) NATIVE.share(text);
+    else if (navigator.share) navigator.share({ text });
+    else { navigator.clipboard && navigator.clipboard.writeText(text); toast('Copiado!'); }
+  }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
+
+  // ---------- Navegação ----------
+  function show(view, push = true) {
+    if (push && view !== current) history.push(current);
+    current = view;
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
+    const tab = { today: 'today', books: 'books', chaps: 'books', read: 'books', settings: 'settings' }[view];
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    if (view === 'today') refreshContinue();
+    window.scrollTo(0, 0);
+  }
+  window.app = {
+    back() { if (!history.length) return false; show(history.pop(), false); return true; },
+    open(b, c, v) { openChapter(b, c, v); }
+  };
+
+  // ---------- Livros e capítulos ----------
+  function renderBooks(filter = '') {
+    const f = filter.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    ['ot', 'nt'].forEach(id => $(id).innerHTML = '');
+    B.forEach((bk, i) => {
+      const name = bk.n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      if (f && !name.includes(f)) return;
+      const btn = document.createElement('button');
+      btn.textContent = bk.n;
+      btn.onclick = () => openBook(i);
+      $(i < 39 ? 'ot' : 'nt').appendChild(btn);
+    });
+  }
+  function openBook(i) {
+    $('chaps-title').textContent = B[i].n;
+    const box = $('chaps'); box.innerHTML = '';
+    B[i].c.forEach((_, c) => {
+      const btn = document.createElement('button');
+      btn.textContent = c + 1; btn.onclick = () => openChapter(i, c + 1);
+      box.appendChild(btn);
+    });
+    show('chaps');
+  }
+  function openChapter(b, c, highlight) {
+    readPos = { b, c }; store.set('pos', readPos);
+    const bk = B[b];
+    $('read-title').textContent = `${bk.n} ${c} ▾`;
+    $('read-text').innerHTML = bk.c[c - 1].map((t, i) =>
+      `<p id="vs${i + 1}"><sup>${i + 1}</sup>${t.replace(/</g, '&lt;')}</p>`).join('');
+    $('prev').disabled = b === 0 && c === 1;
+    $('next').disabled = b === B.length - 1 && c === bk.c.length;
+    $('prev').style.visibility = $('prev').disabled ? 'hidden' : '';
+    $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+    show('read', current !== 'read');
+    if (highlight) {
+      const el = $('vs' + highlight);
+      if (el) { el.classList.add('hl'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); setTimeout(() => el.classList.remove('hl'), 3500); }
+    }
+  }
+  function step(d) {
+    let { b, c } = readPos; c += d;
+    if (c < 1) { b--; c = B[b].c.length; } else if (c > B[b].c.length) { b++; c = 1; }
+    openChapter(b, c);
+  }
+  function randomPage() {
+    // sorteia um capítulo qualquer da Bíblia inteira (todos com a mesma chance)
+    const total = B.reduce((s, bk) => s + bk.c.length, 0);
+    let n = Math.floor(Math.random() * total), b = 0;
+    while (n >= B[b].c.length) { n -= B[b].c.length; b++; }
+    openChapter(b, n + 1);
+    toast('🎲 ' + B[b].n + ' ' + (n + 1));
+  }
+  function refreshContinue() {
+    const p = store.get('pos', null);
+    $('go-continue').hidden = !p;
+    if (p) $('continue-label').textContent = `${B[p.b].n} ${p.c}`;
+  }
+
+  // ---------- Ajustes ----------
+  function applySettings() {
+    const fs = store.get('fs', 19), th = store.get('theme', '');
+    document.documentElement.style.setProperty('--fs', fs + 'px');
+    document.body.className = th;
+    document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === th));
+    if (NATIVE && NATIVE.setDark) NATIVE.setDark(th === 'dark');
+  }
+
+  // ---------- Eventos ----------
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    const t = b.dataset.tab;
+    if (t === 'random') return randomPage();
+    history = []; show(t, false);
+  });
+  $('daily-read').onclick = () => openChapter(daily.b, daily.c, daily.v);
+  $('daily-share').onclick = () => share(`“${daily.text}”\n— ${daily.ref}`);
+  $('go-random-page').onclick = randomPage;
+  $('go-random-verse').onclick = () => { showVerse(getRandom()); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('go-continue').onclick = () => { const p = store.get('pos'); openChapter(p.b, p.c); };
+  $('read-title').onclick = () => openBook(readPos.b);
+  $('read-random').onclick = randomPage;
+  $('prev').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+  $('book-filter').oninput = (e) => renderBooks(e.target.value);
+  $('fs-minus').onclick = () => { store.set('fs', Math.max(14, store.get('fs', 19) - 1)); applySettings(); };
+  $('fs-plus').onclick = () => { store.set('fs', Math.min(30, store.get('fs', 19) + 1)); applySettings(); };
+  document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { store.set('theme', b.dataset.t); applySettings(); });
+
+  // ---------- Início ----------
+  $('today-date').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  applySettings();
+  renderBooks();
+  showVerse(getDaily());
+  refreshContinue();
+  const start = NATIVE && NATIVE.startTarget ? NATIVE.startTarget() : '';
+  if (start) { const p = start.split('|').map(Number); openChapter(p[0], p[1], p[2]); }
+})();
+</script>
+</body>
+</html>
