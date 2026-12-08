@@ -2,6 +2,7 @@ package com.biblia.diaria;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -22,7 +23,7 @@ public class MainActivity extends Activity {
         readTarget(getIntent());
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#FAF7F2"));
+        web.setBackgroundColor(Color.parseColor(isSystemDark() ? "#16130F" : "#FAF7F2"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -49,6 +50,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean isSystemDark() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** O usuário trocou o modo escuro do celular com o app aberto. */
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (web != null) web.evaluateJavascript("window.app && app.systemTheme(" + isSystemDark() + ")", null);
+    }
+
     @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.app ? app.back() : false", new android.webkit.ValueCallback<String>() {
@@ -62,6 +75,8 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public String daily() { return Verses.today(MainActivity.this); }
         @JavascriptInterface public String randomVerse() { return Verses.random(MainActivity.this); }
+
+        @JavascriptInterface public boolean systemDark() { return isSystemDark(); }
 
         @JavascriptInterface public String startTarget() {
             String t = startTarget; startTarget = ""; return t;

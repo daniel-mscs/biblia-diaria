@@ -22,6 +22,8 @@
   h1 { font-size: 26px; margin: 8px 0 2px; } h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 26px 0 10px; }
   .date { color: var(--muted); font-size: 15px; }
   .date::first-letter { text-transform: uppercase; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .moon { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 20px; flex: none; }
   [hidden] { display: none !important; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; margin-top: 18px; box-shadow: 0 6px 24px rgba(60,40,20,.06); }
@@ -32,6 +34,7 @@
   .btn-main { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--accent); color: #fff; border-radius: 18px; padding: 18px 20px; margin-top: 14px; font-size: 17px; font-weight: 600; }
   .btn-main small { display: block; font-weight: 400; opacity: .85; font-size: 13px; margin-top: 2px; }
   .btn-sec { background: var(--accent-soft); color: var(--text); }
+  body.dark .btn-main:not(.btn-sec) { color: #1c140d; }
   .ico { font-size: 26px; line-height: 1; }
 
   .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -63,8 +66,10 @@
 <main>
   <!-- HOJE -->
   <section id="v-today" class="view on">
-    <div class="date" id="today-date"></div>
-    <h1>Versículo do dia</h1>
+    <div class="top">
+      <div><div class="date" id="today-date"></div><h1>Versículo do dia</h1></div>
+      <button class="moon" id="moon" aria-label="Alternar modo escuro">🌙</button>
+    </div>
     <div class="card">
       <p class="verse-big serif" id="daily-text"></p>
       <div class="ref" id="daily-ref"></div>
@@ -108,7 +113,7 @@
   <section id="v-settings" class="view">
     <h1>Ajustes</h1>
     <div class="set"><span>Tamanho da letra</span><div class="seg"><button id="fs-minus">A−</button><button id="fs-plus">A+</button></div></div>
-    <div class="set"><span>Tema</span><div class="seg" id="themes"><button data-t="">Claro</button><button data-t="sepia">Sépia</button><button data-t="dark">Escuro</button></div></div>
+    <div class="set"><span>Tema</span><div class="seg" id="themes"><button data-t="auto">Auto</button><button data-t="">Claro</button><button data-t="sepia">Sépia</button><button data-t="dark">Escuro</button></div></div>
     <p class="note">Texto bíblico: <b>Bíblia Livre</b> (BLIVRE), tradução em português de uso livre.<br>
     Dica: segure na tela inicial do celular → Widgets → <b>Bíblia Diária</b> para ver o versículo do dia sem abrir o app.</p>
   </section>
@@ -231,12 +236,19 @@
   }
 
   // ---------- Ajustes ----------
+  // Modo escuro do celular: vem do Android (ou do navegador, para testes)
+  let sysDark = NATIVE && NATIVE.systemDark ? NATIVE.systemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
+  function systemDark() { return sysDark; }
+  window.app.systemTheme = (dark) => { sysDark = dark; applySettings(); };
+  if (!NATIVE) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => app.systemTheme(e.matches));
   function applySettings() {
-    const fs = store.get('fs', 19), th = store.get('theme', '');
+    const fs = store.get('fs', 19), th = store.get('theme', 'auto');
+    const real = th === 'auto' ? (systemDark() ? 'dark' : '') : th;
     document.documentElement.style.setProperty('--fs', fs + 'px');
-    document.body.className = th;
+    document.body.className = real;
     document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === th));
-    if (NATIVE && NATIVE.setDark) NATIVE.setDark(th === 'dark');
+    $('moon').textContent = real === 'dark' ? '☀️' : '🌙';
+    if (NATIVE && NATIVE.setDark) NATIVE.setDark(real === 'dark');
   }
 
   // ---------- Eventos ----------
@@ -257,6 +269,7 @@
   $('book-filter').oninput = (e) => renderBooks(e.target.value);
   $('fs-minus').onclick = () => { store.set('fs', Math.max(14, store.get('fs', 19) - 1)); applySettings(); };
   $('fs-plus').onclick = () => { store.set('fs', Math.min(30, store.get('fs', 19) + 1)); applySettings(); };
+  $('moon').onclick = () => { store.set('theme', document.body.className === 'dark' ? '' : 'dark'); applySettings(); };
   document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { store.set('theme', b.dataset.t); applySettings(); });
 
   // ---------- Início ----------

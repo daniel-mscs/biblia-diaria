@@ -32,8 +32,10 @@ Leia a Bíblia inteira, abra uma página aleatória e deixe que a Palavra te enc
 </p>
 
 <p align="center">
-  <img src="docs/widget.png" width="420" alt="Widget na tela inicial">
-  <br><sub>Widget da tela inicial (ilustração)</sub>
+  <img src="docs/widget.png" width="400" alt="Widget claro">
+  &nbsp;
+  <img src="docs/widget-escuro.png" width="400" alt="Widget escuro">
+  <br><sub>Widget da tela inicial, claro e escuro (ilustração)</sub>
 </p>
 
 ## ✨ Recursos
@@ -45,7 +47,8 @@ Leia a Bíblia inteira, abra uma página aleatória e deixe que a Palavra te enc
 | 📖 **Bíblia completa** | 66 livros e 31.102 versículos, com busca de livro, navegação entre capítulos e *Continuar lendo*. |
 | 🎲 **Página aleatória** | Abre um capítulo surpresa, sorteado entre todos os 1.189 capítulos. |
 | ↗️ **Compartilhar** | Envie o versículo pelo WhatsApp, Instagram ou qualquer app. |
-| 🌗 **Temas** | Claro, sépia e escuro, com tamanho de letra ajustável. |
+| 🌙 **Modo escuro** | Segue o modo escuro do celular automaticamente (app **e** widget), ou troque na hora pelo botão 🌙. |
+| 🌗 **Temas** | Automático, claro, sépia e escuro, com tamanho de letra ajustável. |
 | ✈️ **Offline** | Todo o texto vem dentro do app. Sem internet, sem anúncios, sem cadastro. |
 
 ## 📥 Instalação

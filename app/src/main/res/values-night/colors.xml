@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores usadas quando o celular está no modo escuro (app e widget) -->
+<resources>
+    <color name="bg">#16130F</color>
+    <color name="card">#221D18</color>
+    <color name="accent">#E0915A</color>
+    <color name="widget_bg">#F2221D18</color>
+    <color name="widget_text">#ECE5DC</color>
+    <color name="widget_muted">#9B8F82</color>
+</resources>
