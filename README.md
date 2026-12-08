@@ -29,6 +29,8 @@ Leia a Bíblia inteira, abra uma página aleatória e deixe que a Palavra te enc
   <img src="docs/livros.png" width="200" alt="Lista de livros">
   &nbsp;
   <img src="docs/escuro.png" width="200" alt="Tema escuro">
+  &nbsp;
+  <img src="docs/explicacao.png" width="200" alt="Explicação do versículo">
 </p>
 
 <p align="center">
@@ -46,6 +48,7 @@ Leia a Bíblia inteira, abra uma página aleatória e deixe que a Palavra te enc
 | 🧩 **Widget** | Mostra o versículo do dia na tela inicial. Toque para abrir o capítulo; **🎲 outro** sorteia um novo na hora. |
 | 📖 **Bíblia completa** | 66 livros e 31.102 versículos, com busca de livro, navegação entre capítulos e *Continuar lendo*. |
 | 🎲 **Página aleatória** | Abre um capítulo surpresa, sorteado entre todos os 1.189 capítulos. |
+| 💡 **Explicar versículo** | Toque em qualquer versículo → *Explicar*. Abre a pergunta pronta no **ChatGPT**, no Claude ou em outro app, já com o trecho ao redor. Com uma chave da API (opcional), a explicação aparece dentro do app: em palavras de hoje, contexto, por que foi dito, significado e aplicação, e dá pra fazer perguntas. |
 | ↗️ **Compartilhar** | Envie o versículo pelo WhatsApp, Instagram ou qualquer app. |
 | 🌙 **Modo escuro** | Segue o modo escuro do celular automaticamente (app **e** widget), ou troque na hora pelo botão 🌙. |
 | 🌗 **Temas** | Automático, claro, sépia e escuro, com tamanho de letra ajustável. |
@@ -68,6 +71,7 @@ app/src/main/
 ├── java/com/biblia/diaria/
 │   ├── MainActivity.java → abre a interface e faz a ponte JS ↔ Android
 │   ├── VerseWidget.java  → widget da tela inicial + troca à meia-noite
+│   ├── Explainer.java    → explicação do versículo pela API do Claude (opcional)
 │   └── Verses.java       → sorteio do versículo do dia (fixo por data)
 └── res/                  → layout do widget, ícones, cores
 tools/

@@ -60,6 +60,41 @@
   .note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 22px; }
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #2b2622; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9; }
   .toast.on { opacity: .92; }
+
+  /* versículo tocável */
+  .text p { cursor: pointer; border-radius: 6px; }
+  .text p.sel { background: var(--accent-soft); }
+
+  /* painel de ações do versículo */
+  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+  .shade.on { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 22px 22px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility .25s; z-index: 11; max-width: 720px; margin: 0 auto; }
+  .sheet.on { transform: none; visibility: visible; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; }
+  .sheet .ref { margin-top: 0; }
+  .sheet .quote { font-size: 17px; line-height: 1.55; margin: 6px 0 4px; max-height: 30vh; overflow: auto; }
+  .sheet .btn-main { margin-top: 10px; padding: 15px 18px; }
+
+  /* explicação */
+  .ex-verse { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; padding: 16px 18px; font-size: 18px; line-height: 1.55; margin-top: 14px; }
+  .answer { font-size: 17px; line-height: 1.65; }
+  .answer h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 24px 0 6px; font-family: system-ui, sans-serif; }
+  .answer p { margin: 0 0 12px; } .answer ul { padding-left: 20px; margin: 0 0 12px; }
+  .q-bubble { background: var(--accent-soft); border-radius: 16px 16px 4px 16px; padding: 12px 16px; margin: 22px 0 8px auto; max-width: 85%; width: fit-content; font-size: 16px; }
+  .thinking { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 18px 0; }
+  .dots span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: b 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes b { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: none; } }
+  .err { background: #fdecea; color: #8a2a1d; border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
+  body.dark .err { background: #3b1d18; color: #f3b4a6; }
+  .ask { display: flex; gap: 8px; margin-top: 20px; position: sticky; bottom: 76px; background: var(--bg); padding: 8px 0; }
+  .ask input { flex: 1; padding: 13px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; }
+  .ask button { width: 48px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; }
+  .suggest { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .credit { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .keybox { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 15px; margin-top: 10px; font-family: monospace; }
+  .set.col { display: block; }
+  a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -76,6 +111,7 @@
       <div class="row">
         <button class="chip" id="daily-read">📖 Ler capítulo</button>
         <button class="chip" id="daily-share">↗ Compartilhar</button>
+        <button class="chip" id="daily-explain">💡 Explicar</button>
       </div>
     </div>
 
@@ -107,6 +143,31 @@
     </div>
     <div class="text serif" id="read-text"></div>
     <div class="pager"><button id="prev">← Anterior</button><button id="next">Próximo →</button></div>
+    <p class="note" style="text-align:center">Toque em um versículo para explicar, copiar ou compartilhar.</p>
+  </section>
+
+  <!-- EXPLICAÇÃO -->
+  <section id="v-explain" class="view">
+    <h1>💡 Explicação</h1>
+    <div class="ex-verse serif"><div id="ex-text"></div><div class="ref" id="ex-ref"></div></div>
+    <div id="ex-body" class="answer serif"></div>
+    <div id="ex-nokey" hidden>
+      <p class="note" style="margin-top:18px;font-size:15px">A pergunta já vai pronta, com o versículo e o trecho ao redor. A IA explica o que ele diz em palavras de hoje, o contexto, por que foi dito e o que significa pra sua vida.</p>
+      <button class="btn-main" id="ex-open-gpt"><span class="ico">🤖</span><span>Explicar no ChatGPT<small>Abre o app ou o site do ChatGPT com a pergunta pronta</small></span></button>
+      <button class="btn-main btn-sec" id="ex-open-claude"><span class="ico">✳️</span><span>Explicar no Claude<small>Abre o app ou o site do Claude</small></span></button>
+      <button class="btn-main btn-sec" id="ex-share-ai"><span class="ico">💬</span><span>Perguntar em outro app<small>Gemini, WhatsApp… você escolhe</small></span></button>
+      <button class="btn-main btn-sec" id="ex-copy-q"><span class="ico">⧉</span><span>Copiar a pergunta<small>Para colar onde quiser</small></span></button>
+      <p class="note">Quer a explicação aparecendo aqui dentro do app? Isso precisa de uma chave da API (opcional), em <a href="#" id="ex-go-settings">Ajustes</a>.</p>
+    </div>
+    <div id="ex-follow" hidden>
+      <div class="suggest">
+        <button class="chip" data-q="Pode explicar de um jeito ainda mais simples?">Mais simples</button>
+        <button class="chip" data-q="Que outros versículos falam sobre isso?">Versículos parecidos</button>
+        <button class="chip" data-q="Como posso aplicar isso no meu dia a dia, de forma prática?">Na prática</button>
+      </div>
+      <form class="ask" id="ex-form"><input id="ex-q" placeholder="O que você ainda não entendeu?" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+      <p class="credit">Explicações geradas por IA (Claude). Podem conter erros: confira com a Bíblia e com seu pastor ou líder.</p>
+    </div>
   </section>
 
   <!-- AJUSTES -->
@@ -114,6 +175,14 @@
     <h1>Ajustes</h1>
     <div class="set"><span>Tamanho da letra</span><div class="seg"><button id="fs-minus">A−</button><button id="fs-plus">A+</button></div></div>
     <div class="set"><span>Tema</span><div class="seg" id="themes"><button data-t="auto">Auto</button><button data-t="">Claro</button><button data-t="sepia">Sépia</button><button data-t="dark">Escuro</button></div></div>
+    <h2>Explicações dentro do app (opcional)</h2>
+    <div class="set col">
+      <p class="note" style="margin:0 0 10px">Sem chave, o botão 💡 Explicar abre a pergunta pronta no ChatGPT ou no Claude. Com uma chave da API da Anthropic, a explicação aparece aqui dentro do app.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span>Chave da API da Anthropic</span><b id="key-status"></b></div>
+      <input class="keybox" id="key-input" type="password" placeholder="sk-ant-…" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button class="chip" id="key-save">Salvar chave</button><button class="chip" id="key-del">Remover</button><button class="chip" id="key-help">Como conseguir?</button></div>
+      <p class="note" style="margin-top:10px">A chave fica guardada só neste celular. As explicações usam a sua conta da API da Anthropic (cobrança por uso, poucos centavos por explicação).</p>
+    </div>
     <p class="note">Texto bíblico: <b>Bíblia Livre</b> (BLIVRE), tradução em português de uso livre.<br>
     Dica: segure na tela inicial do celular → Widgets → <b>Bíblia Diária</b> para ver o versículo do dia sem abrir o app.</p>
   </section>
@@ -126,6 +195,14 @@
   <button data-tab="settings"><span class="ico">⚙️</span>Ajustes</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="ref" id="sh-ref"></div>
+  <div class="quote serif" id="sh-text"></div>
+  <button class="btn-main" id="sh-explain"><span class="ico">💡</span><span>Explicar este versículo<small>Contexto, significado e o porquê</small></span></button>
+  <div class="row"><button class="chip" id="sh-copy">⧉ Copiar</button><button class="chip" id="sh-share">↗ Compartilhar</button></div>
+</div>
 
 <script src="bible.js"></script>
 <script>
@@ -167,13 +244,16 @@
     if (push && view !== current) history.push(current);
     current = view;
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
-    const tab = { today: 'today', books: 'books', chaps: 'books', read: 'books', settings: 'settings' }[view];
+    const tab = { today: 'today', books: 'books', chaps: 'books', read: 'books', settings: 'settings', explain: '' }[view];
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     if (view === 'today') refreshContinue();
     window.scrollTo(0, 0);
   }
   window.app = {
-    back() { if (!history.length) return false; show(history.pop(), false); return true; },
+    back() {
+      if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
+      if (!history.length) return false; show(history.pop(), false); return true;
+    },
     open(b, c, v) { openChapter(b, c, v); }
   };
 
@@ -205,7 +285,7 @@
     const bk = B[b];
     $('read-title').textContent = `${bk.n} ${c} ▾`;
     $('read-text').innerHTML = bk.c[c - 1].map((t, i) =>
-      `<p id="vs${i + 1}"><sup>${i + 1}</sup>${t.replace(/</g, '&lt;')}</p>`).join('');
+      `<p id="vs${i + 1}" data-v="${i + 1}"><sup>${i + 1}</sup>${t.replace(/</g, '&lt;')}</p>`).join('');
     $('prev').disabled = b === 0 && c === 1;
     $('next').disabled = b === B.length - 1 && c === bk.c.length;
     $('prev').style.visibility = $('prev').disabled ? 'hidden' : '';
@@ -235,6 +315,111 @@
     if (p) $('continue-label').textContent = `${B[p.b].n} ${p.c}`;
   }
 
+  // ---------- Painel do versículo ----------
+  let sheetVerse = null;
+  const verseObj = (b, c, v) => ({ b, c, v, ref: `${B[b].n} ${c}:${v}`, text: B[b].c[c - 1][v - 1] });
+  function openSheet(vs) {
+    sheetVerse = vs;
+    $('sh-ref').textContent = vs.ref;
+    $('sh-text').textContent = vs.text;
+    $('shade').classList.add('on'); $('sheet').classList.add('on');
+  }
+  function closeSheet() {
+    $('shade').classList.remove('on'); $('sheet').classList.remove('on');
+    document.querySelectorAll('.text p.sel').forEach(p => p.classList.remove('sel'));
+  }
+  const verseShareText = (vs) => `“${vs.text}”\n— ${vs.ref}`;
+  function copy(text) {
+    if (NATIVE && NATIVE.copy) NATIVE.copy(text); else if (navigator.clipboard) navigator.clipboard.writeText(text);
+    toast('Copiado!');
+  }
+
+  // ---------- Explicação com IA ----------
+  const hasKey = () => !!(NATIVE && NATIVE.hasApiKey && NATIVE.hasApiKey());
+  let conv = null, pending = null;
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function md(t) {
+    // markdown simples: títulos ##, **negrito**, *itálico*, listas "- " e parágrafos
+    const out = []; let list = false;
+    for (const raw of t.split('\n')) {
+      const line = raw.trim();
+      const inline = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>');
+      if (/^[-•] /.test(line)) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(line.slice(2)) + '</li>'); continue; }
+      if (list) { out.push('</ul>'); list = false; }
+      if (!line) continue;
+      if (/^#{1,4} /.test(line)) out.push('<h3>' + inline(line.replace(/^#+ /, '')) + '</h3>');
+      else out.push('<p>' + inline(line) + '</p>');
+    }
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+  function firstQuestion(vs) {
+    const ch = B[vs.b].c[vs.c - 1], from = Math.max(1, vs.v - 4), to = Math.min(ch.length, vs.v + 4);
+    const around = [];
+    for (let i = from; i <= to; i++) around.push(`${i} ${ch[i - 1]}`);
+    return `Versículo: ${vs.ref} (Bíblia Livre)\n“${vs.text}”\n\nTrecho ao redor, para contexto (${B[vs.b].n} ${vs.c}:${from}-${to}):\n${around.join('\n')}\n\nNão entendi bem este versículo. Pode me explicar?`;
+  }
+  function openExplain(vs) {
+    closeSheet();
+    $('ex-text').textContent = '“' + vs.text + '”';
+    $('ex-ref').textContent = vs.ref;
+    $('ex-body').innerHTML = '';
+    $('ex-nokey').hidden = hasKey();
+    $('ex-follow').hidden = true;
+    conv = { key: `exp:${vs.b}:${vs.c}:${vs.v}`, vs, messages: [] };
+    show('explain');
+    if (!hasKey()) return;
+    const cached = store.get(conv.key, null);
+    if (cached) {
+      conv.messages = cached.messages;
+      renderConversation();
+    } else {
+      sendQuestion(firstQuestion(vs), false);
+    }
+  }
+  function renderConversation(extra = '') {
+    let html = '';
+    conv.messages.forEach((m, i) => {
+      if (m.role === 'user') { if (i > 0) html += `<div class="q-bubble">${esc(m.display || '')}</div>`; }
+      else html += md(m.text || '');
+    });
+    $('ex-body').innerHTML = html + extra;
+    $('ex-follow').hidden = !!pending || conv.messages.length === 0;
+  }
+  function sendQuestion(question, isFollowUp, display) {
+    if (pending) return;
+    const id = String(Date.now());
+    pending = id;
+    conv.messages.push({ role: 'user', content: question, display: display || question });
+    renderConversation('<div class="thinking"><span class="dots"><span></span><span></span><span></span></span>Pensando na explicação…</div>');
+    if (isFollowUp) setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 50);
+    const apiMessages = conv.messages.map(m => ({ role: m.role, content: m.role === 'user' ? m.content : m.content }));
+    NATIVE.explain(id, JSON.stringify(apiMessages));
+  }
+  window.app.onExplain = (id, res) => {
+    if (id !== pending) return;
+    pending = null;
+    if (res && res.ok) {
+      conv.messages.push({ role: 'assistant', content: res.content, text: res.text });
+      store.set(conv.key, { messages: conv.messages });
+      renderConversation();
+    } else {
+      const failed = conv.messages.pop(); // tira a pergunta que falhou
+      renderConversation(`<div class="err">${esc((res && res.error) || 'Algo deu errado. Tente de novo.')}</div>` +
+        `<div class="row"><button class="chip" id="ex-retry">↻ Tentar de novo</button></div>`);
+      $('ex-follow').hidden = conv.messages.length === 0;
+      $('ex-retry').onclick = () => sendQuestion(failed.content, conv.messages.length > 0, failed.display);
+    }
+  };
+  const aiQuestion = (vs) => firstQuestion(vs) +
+    '\n\nExplique em português simples, como quem conversa: 1) o que ele diz em palavras de hoje, 2) o contexto (quem fala, para quem e o que estava acontecendo), 3) por que foi dito, 4) o que significa, com outros versículos que ajudam a entender, e 5) como aplicar na vida hoje.';
+  const gptUrl = (vs) => 'https://chatgpt.com/?q=' + encodeURIComponent(aiQuestion(vs));
+  const claudeUrl = (vs) => 'https://claude.ai/new?q=' + encodeURIComponent(aiQuestion(vs));
+  function refreshKeyStatus() {
+    $('key-status').textContent = hasKey() ? '✓ configurada' : 'não configurada';
+    $('key-status').style.color = hasKey() ? 'var(--accent)' : 'var(--muted)';
+  }
+
   // ---------- Ajustes ----------
   // Modo escuro do celular: vem do Android (ou do navegador, para testes)
   let sysDark = NATIVE && NATIVE.systemDark ? NATIVE.systemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -258,6 +443,30 @@
     history = []; show(t, false);
   });
   $('daily-read').onclick = () => openChapter(daily.b, daily.c, daily.v);
+  $('daily-explain').onclick = () => openExplain(verseObj(daily.b, daily.c, daily.v));
+  $('read-text').onclick = (e) => {
+    const p = e.target.closest('p[data-v]'); if (!p) return;
+    p.classList.add('sel');
+    openSheet(verseObj(readPos.b, readPos.c, +p.dataset.v));
+  };
+  $('shade').onclick = closeSheet;
+  $('sh-explain').onclick = () => openExplain(sheetVerse);
+  $('sh-copy').onclick = () => { copy(verseShareText(sheetVerse)); closeSheet(); };
+  $('sh-share').onclick = () => { share(verseShareText(sheetVerse)); closeSheet(); };
+  $('ex-open-claude').onclick = () => { const u = claudeUrl(conv.vs); NATIVE ? NATIVE.openUrl(u) : window.open(u); };
+  $('ex-open-gpt').onclick = () => { const u = gptUrl(conv.vs); NATIVE ? NATIVE.openUrl(u) : window.open(u); };
+  $('ex-share-ai').onclick = () => share(aiQuestion(conv.vs));
+  $('ex-copy-q').onclick = () => copy(aiQuestion(conv.vs));
+  $('ex-go-settings').onclick = (e) => { e.preventDefault(); history = []; show('settings', false); setTimeout(() => $('key-input').focus(), 100); };
+  $('ex-form').onsubmit = (e) => { e.preventDefault(); const q = $('ex-q').value.trim(); if (!q) return; $('ex-q').value = ''; $('ex-q').blur(); sendQuestion(q, true); };
+  document.querySelectorAll('.suggest button').forEach(b => b.onclick = () => sendQuestion(b.dataset.q, true));
+  $('key-save').onclick = () => {
+    const k = $('key-input').value.trim();
+    if (!k.startsWith('sk-ant-')) return toast('A chave começa com sk-ant-');
+    if (NATIVE) NATIVE.setApiKey(k); $('key-input').value = ''; refreshKeyStatus(); toast('Chave salva ✓');
+  };
+  $('key-del').onclick = () => { if (NATIVE) NATIVE.setApiKey(''); refreshKeyStatus(); toast('Chave removida'); };
+  $('key-help').onclick = () => { const u = 'https://console.anthropic.com/settings/keys'; NATIVE ? NATIVE.openUrl(u) : window.open(u); };
   $('daily-share').onclick = () => share(`“${daily.text}”\n— ${daily.ref}`);
   $('go-random-page').onclick = randomPage;
   $('go-random-verse').onclick = () => { showVerse(getRandom()); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -278,6 +487,7 @@
   renderBooks();
   showVerse(getDaily());
   refreshContinue();
+  refreshKeyStatus();
   const start = NATIVE && NATIVE.startTarget ? NATIVE.startTarget() : '';
   if (start) { const p = start.split('|').map(Number); openChapter(p[0], p[1], p[2]); }
 })();

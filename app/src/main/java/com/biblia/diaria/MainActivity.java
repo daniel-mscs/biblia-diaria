@@ -50,6 +50,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private android.content.SharedPreferences prefs() {
+        return getSharedPreferences("biblia", MODE_PRIVATE);
+    }
+
+    private String apiKey() {
+        return prefs().getString("api_key", "");
+    }
+
     private boolean isSystemDark() {
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
@@ -77,6 +85,37 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String randomVerse() { return Verses.random(MainActivity.this); }
 
         @JavascriptInterface public boolean systemDark() { return isSystemDark(); }
+
+        // ---- Explicações (Claude) ----
+        @JavascriptInterface public boolean hasApiKey() { return !apiKey().isEmpty(); }
+
+        @JavascriptInterface public void setApiKey(String key) {
+            prefs().edit().putString("api_key", key == null ? "" : key.trim()).apply();
+        }
+
+        /** Roda em segundo plano e devolve o resultado em app.onExplain(id, json). */
+        @JavascriptInterface public void explain(final String id, final String messagesJson) {
+            final String key = apiKey();
+            new Thread(new Runnable() { @Override public void run() {
+                org.json.JSONObject res;
+                try {
+                    res = Explainer.ask(key, new org.json.JSONArray(messagesJson));
+                } catch (Exception e) {
+                    res = new org.json.JSONObject();
+                }
+                final String js = "app.onExplain(" + org.json.JSONObject.quote(id) + "," + res.toString() + ")";
+                runOnUiThread(new Runnable() { @Override public void run() { web.evaluateJavascript(js, null); } });
+            }}).start();
+        }
+
+        @JavascriptInterface public void openUrl(String url) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface public void copy(String text) {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("versículo", text));
+        }
 
         @JavascriptInterface public String startTarget() {
             String t = startTarget; startTarget = ""; return t;
